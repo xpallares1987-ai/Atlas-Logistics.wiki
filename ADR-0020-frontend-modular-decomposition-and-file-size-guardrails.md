@@ -1,10 +1,9 @@
-# ADR 0020: Frontend Modular Decomposition and File Size Complexity Guardrails (<1,000 Lines)
+# 0020. Frontend Modular Decomposition and File Size Complexity Guardrails (<1,000 Lines)
 
-## Status
-**Accepted**
-
-## Diátaxis Quadrant
-**Explanation & Architectural Decisions** (`docs/adr/`)
+- **Status**: Accepted
+- **Date**: 2026-11-12
+- **Context**: Atlas Logistics Architecture Team & Frontend Platform Engineers
+- **Quadrant**: Explanation & Architectural Decisions (`docs/adr/`)
 
 ---
 
