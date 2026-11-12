@@ -14,8 +14,8 @@ Rather than paying for hosted PostgreSQL, MySQL, or cloud database clusters, Atl
 flowchart LR
     A[Fastify Backend API] -->|PRAGMA foreign_keys = ON| B[(SQLite WAL)]
     B -->|Concurrent Reads| C[Read Queries]
-    B -->|Single Writer WAL| D[Append Log (data/dev.db-wal)]
-    D -.->|Checkpointed| E[Main Database File (data/dev.db)]
+    B -->|Single Writer WAL| D["Append Log (data/dev.db-wal)"]
+    D -.->|Checkpointed| E["Main Database File (data/dev.db)"]
 ```
 
 * **Write-Ahead Logging (WAL)**: Initialized via `PRAGMA journal_mode=WAL;` and `PRAGMA synchronous=NORMAL;`. This permits concurrent readers while writes execute, removing historical SQLite concurrency bottlenecks.
