@@ -1,80 +1,122 @@
-# 🏛️ Architecture Overview — Atlas Logistics SCM
+# Atlas Logistics — SCM Platform Architecture & Runtime Specification
 
-Atlas Logistics is an event-driven, domain-driven Supply Chain Management (SCM) operating system engineered for end-to-end multimodal logistics execution (Ocean, Air, Road, Rail, Drayage, Customs, and Warehouse Operations).
+## 1. Architectural Foundation & Overview
 
----
+Atlas Logistics is an event-driven, domain-driven Supply Chain Management (SCM) platform optimized for freight forwarding operations. It is designed around clean bounded contexts, strict aggregate consistency boundaries, transactional event publishing (Outbox Pattern), versioned workflow orchestration, and high-performance CQRS read model projections.
 
-## 1. High-Level System Architecture
-
-The architecture separates operational mutations from fast UI query projections through a Command Query Responsibility Segregation (CQRS) and Backend-for-Frontend (BFF) topology.
-
-```mermaid
-flowchart TD
-    subgraph UI ["Frontend Workspaces (React 19 + Vite)"]
-        W1[Shipment 360 Workspace]
-        W2[Operations Cockpit]
-        W3[Container Planner]
-        W4[BPMN Workflow Modeler]
-    end
-
-    subgraph BFF ["Fastify Operations BFF (/api)"]
-        BFF1["GET /operational/shipments-360"]
-        BFF2["GET /operational/cockpit (Work Queue)"]
-        BFF3["POST /operational/cockpit/:id/execute"]
-    end
-
-    subgraph Projections ["CQRS Read Models"]
-        PR1[(op_intelligence_shipment_360_views_v2)]
-        PR2[(op_intelligence_cockpit_items_v2)]
-    end
-
-    subgraph Core ["Transactional Operational Core (SQLite WAL)"]
-        OB[(scmOutboxMessages)]
-        AGG1[Party & CRM]
-        AGG2[Shipment Execution]
-        AGG3[Transport Planning]
-        AGG4[Work Management DAG]
-    end
-
-    subgraph Bus ["Outbox Bus & Resilient Relayers"]
-        BUS[TransactionalOutboxBus]
-        INBOX[(scmInboxProcessedMessages)]
-    end
-
-    UI -->|Queries| BFF
-    BFF -->|High-Speed Reads| Projections
-    UI -->|Commands| Core
-    Core -->|Atomic DB Tx| OB
-    OB -->|Relays Pending Events| BUS
-    BUS -->|Idempotent Delivery| INBOX
-    BUS -->|Async Projection Refresh| Projections
+```
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                                 OPERATIONS BFF                                   │
+│  GET /operational/shipments-360    GET /operational/cockpit (My Work Queue)      │
+│  GET /operational/shipments/:id/360 POST /operational/cockpit/:id/execute        │
+└────────────────────────────────────────┬─────────────────────────────────────────┘
+                                         │ Queries Projected Views
+                                         ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                             CQRS PROJECTION STORE                                │
+│       op_intelligence_shipment_360_views_v2    op_intelligence_cockpit_items_v2   │
+└────────────────────────────────────────▲─────────────────────────────────────────┘
+                                         │ Updates asynchronously / read-through
+                                         ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                          TRANSACTIONAL OUTBOX & BUS                              │
+│                platform_gov_outbox_v2  ──►  platform_gov_inbox_v2                │
+│                         (PENDING -> PROCESSING -> PROCESSED | FAILED / DLQ)       │
+└────────────────────────────────────────▲─────────────────────────────────────────┘
+                                         │ Emitted inside atomic DB transactions
+                                         ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                            OPERATIONAL CORE AGGREGATES                           │
+│  Party & CRM          Shipment Execution    Transport Planning   Workflow Engine │
+│  party_crm_*          shipment_exec_*       transport_plan_*     wf_engine_*     │
+│  Tracking & Milestones Work Management      Cargo & Equipment                    │
+│  tracking_*           work_mgmt_*           cargo_equip_*                        │
+└──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 2. Core Architectural Principles
+## 2. Core Domain Aggregates & Relational Entities
 
-### 1. CQRS & Read-Through Projection Store
-Rather than performing expensive multi-table joins across dozens of relational tables during interactive user sessions, the platform maintains pre-computed JSON projections for:
-* **Shipment 360 View (`op_intelligence_shipment_360_views_v2`)**: Consolidates status, parties, legs, containers, active exceptions, and financial margins.
-* **Operations Cockpit Item (`op_intelligence_cockpit_items_v2`)**: Powers the operator work queue with an algorithmic **Attention Score (0–100)** to triage urgent operational tasks.
+Persistent storage is backed by normalized SQLite tables (`src/db/schema/scm_entities_sqlite.ts`):
 
-### 2. Transactional Outbox Pattern
-Domain mutations (e.g. creating a shipment, resolving an exception, linking external data) are written to SQLite within an atomic transaction that simultaneously inserts an event record into `scmOutboxMessages`.
-* Eliminates dual-write discrepancies between the relational store and the event dispatcher.
-* Supports retry policies with exponential backoff and Dead Letter Queue (DLQ) routing for poisoned payloads.
-
-### 3. Directed Acyclic Graph (DAG) Workflow Engine
-Task execution is governed by a versioned DAG engine that validates dependency graphs for cycles prior to activation. When an operator executes a task, completed milestones automatically unblock dependent successor tasks throughout the shipment journey.
+1. **Party & CRM (`party_crm_*`)**:
+   - Aggregate Root: `Party` (`party_crm_parties_v2`).
+   - Owned Entities: `PartyAddress`, `PartyContact`, `PartyRole`, `PartyRelationship`, `PartyExternalIdentifier`.
+   - Invariant: Parties hold polymorphic roles (`CUSTOMER`, `CARRIER`, `SHIPPER`, `CONSIGNEE`) without duplicating records.
+2. **Shipment Execution (`shipment_exec_*`)**:
+   - Aggregate Root: `Shipment` (`shipment_exec_shipments_v2`).
+   - Owned Entities: `ShipmentReference`, `ShipmentPartyRole`, `ShipmentAssignment`.
+   - Invariant: A Shipment references other contexts by ID only, not physical navigation. Optimistic locking enforced via `version` column.
+3. **Transport Planning (`transport_plan_*`)**:
+   - Aggregate Root: `RoutePlan` (`transport_plan_route_plans_v2`).
+   - Versioned child: `RouteVersion` (`transport_plan_route_versions_v2`).
+   - Composed components: `RouteStop`, `TransportLeg`.
+4. **Milestone Tracking (`tracking_*`)**:
+   - Aggregate Root: `MilestonePlan` (`tracking_milestone_plans_v2`).
+   - Dynamic milestones: `Milestone`, `EstimateRevision`.
+5. **Work Management (`work_mgmt_*`)**:
+   - Aggregate Root: `Task` (`work_mgmt_tasks_v2`).
+   - Graph Association: `TaskDependency` (`work_mgmt_task_dependencies_v2`).
+   - Invariant: Strict Directed Acyclic Graph (DAG) enforcement. Direct self-loops and transitive multi-hop cycles are rejected before persistence.
 
 ---
 
-## 3. Technology Stack
+## 3. Transactional Outbox & Resilient Runtime
 
-* **Runtime**: Node.js v20+ / v22+
-* **Package Manager**: `pnpm` workspaces (Turborepo)
-* **Backend API Framework**: Fastify 5
-* **ORM & Database Client**: Drizzle ORM + `@libsql/client` (SQLite 3 with WAL mode)
-* **Frontend UI**: React 19, Vite, Tailwind CSS, Radix UI
-* **Validation & Contracts**: Zod schemas shared across backend and frontend in `@atlas/shared`
-* **Testing**: Vitest (Unit & Integration) + Playwright (End-to-End)
+To guarantee that aggregate state changes and domain events never desynchronize:
+
+1. **Atomic Transaction Boundaries**:
+   Mutations to aggregates and insertions into `platform_gov_outbox_v2` share the exact same SQLite transaction (`db.transaction(...)`).
+2. **Outbox Lifecycle**:
+   - `PENDING`: Enqueued and ready for relay.
+   - `PROCESSING`: Picked up by the relay processor.
+   - `PROCESSED`: Successfully dispatched to all registered idempotent subscribers.
+   - `FAILED`: Dead-lettered after exceeding retry limit (default: 3 attempts).
+3. **Dead Letter Queue (DLQ) & Replay**:
+   Failed events are preserved with error telemetry and can be inspected via `GET /api/scm/v1/operational/outbox/dlq` and replayed with `POST /api/scm/v1/operational/outbox/dlq/:eventId/replay`.
+4. **Consumer Idempotency**:
+   The `platform_gov_inbox_v2` table records `(event_id, consumer_id)`. Duplicate deliveries are safely skipped.
+5. **Command Deduplication**:
+   Endpoints accept `x-idempotency-key` and store execution fingerprints in `platform_gov_command_idempotency_v2`.
+6. **Operational Audit Trail**:
+   The causality chain can be reconstructed on demand (`GET /api/scm/v1/operational/shipments/:id/audit-trail`):
+   $$\text{Shipment Created} \to \text{Route Planned} \to \text{Milestones Generated} \to \text{Workflow Started} \to \text{Task Completed} \to \text{Task Unblocked}$$
+
+---
+
+## 4. Versioned Workflow Engine
+
+Inspired by BPMN/Camunda but tailored for freight forwarding (`src/scm/contexts/workflow-engine/`):
+
+1. **Separation of Definition vs Instance**:
+   - Definitions: `WorkflowDefinition`, `WorkflowDefinitionVersion`, `TaskDefinition`, `DependencyDefinition`.
+   - Instances: `WorkflowInstance`, `TaskInstance`.
+2. **Version Immutability**:
+   Once a version transitions to `PUBLISHED`, its task definitions and dependency graph become strictly immutable (`WORKFLOW_VERSION_IMMUTABLE`).
+3. **Pre-Publication DAG Cycle Validation**:
+   Publishing runs a topological cycle detection algorithm (`assertVersionIsDAG`). Definitions containing cycles cannot be published.
+4. **Dynamic Instantiation & Materialization**:
+   When a shipment route is planned (`RoutePlanned.v2`), the engine selects the active published definition (e.g., `OCEAN_EXPORT_STANDARD` v1), instantiates `WorkflowInstance`, and materializes tasks into `scmLogicalTasks` and `scmLogicalTaskDependencies`.
+5. **Auto-Finalization**:
+   When the final task of an instance is completed, the workflow instance automatically transitions to `COMPLETED` and emits `workflow_engine.WorkflowInstanceCompleted.v2`.
+
+---
+
+## 5. Operational Intelligence BFF (Shipment 360 & Operations Cockpit)
+
+Optimized for high-performance UI rendering without transactional table joins (`src/scm/contexts/operational-intelligence/`):
+
+1. **Shipment 360 Projected Read Model**:
+   - Stored denormalized in `op_intelligence_shipment_360_views_v2`.
+   - Aggregates shipment metadata, routing stops & legs, milestone progress, workflow execution state, health scores, and task action metadata.
+   - Self-healing read-through: If a view is queried before the outbox ticks, it computes, stores, and serves the projection instantly.
+2. **Operations Cockpit ("Work-to-User" Paradigm)**:
+   - Stored in `op_intelligence_cockpit_items_v2`.
+   - Serves prioritized work queues for operators:
+     * Only actionable tasks are highlighted (`status === "OPEN"` and `isBlocked === false`).
+     * Blocked tasks clearly document which predecessor task must finish first.
+     * `attentionScore` (0–100) dynamically ranks tasks by priority, service mode, and SLA urgency.
+3. **In-situ Execution Endpoint (`POST /operational/cockpit/:workItemId/execute`)**:
+   - Operators resolve tasks directly from the Cockpit view.
+   - The BFF completes the task, flushes event cascades, re-projects the shipment, and returns newly unlocked work items in the same response.

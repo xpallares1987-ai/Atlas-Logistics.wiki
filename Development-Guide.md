@@ -1,81 +1,76 @@
-# 💻 Local Development Guide — Atlas Logistics
+# Atlas Logistics — Local Development & Setup Guide
 
-This guide walks through configuring your local environment, running backend and frontend services, managing databases, and executing tests in Atlas Logistics.
+This guide is the primary walkthrough for setting up, developing, testing, and contributing to the Atlas Logistics platform.
 
 ---
 
 ## 1. Prerequisites
 
 * **Node.js**: `v20.x` or `v22.x` (LTS recommended)
-* **Package Manager**: `pnpm` v9+ or v11+ (`corepack enable pnpm`)
-* **Database**: Embedded SQLite (Zero installation required — initialized automatically)
-* **Operating System**: Windows, macOS, or Linux
+* **Package Manager**: `pnpm` (Corepack enabled: `corepack enable pnpm`)
+* **Database**: Embedded SQLite (no external DB server required for development)
+* **Optional**: Docker Desktop (for Redis or Observability profile)
 
 ---
 
-## 2. Initial Setup
+## 2. Initial Setup (Step-by-Step)
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/xpallares1987-ai/Atlas-Logistics.git
+# 1. Clone repository (local only - see security policies)
 cd Atlas-Logistics
 
-# 2. Install dependencies across all monorepo workspaces
+# 2. Install dependencies with pnpm
 pnpm install
 
-# 3. Initialize local environment file
+# 3. Initialize environment file (.env.local)
 cp .env.example .env.local
 
-# 4. Verify code quality and leak prevention guardrails
+# 4. Verify Leak Prevention Guard & Code Quality
 pnpm audit:leaks
 pnpm eslint
-pnpm run type-check
+npx tsc --noEmit
 ```
 
 ---
 
 ## 3. Development Workflows
 
-Atlas Logistics utilizes a two-terminal workflow:
+### Two-Terminal Workflow (Recommended)
 
-### Terminal 1: Fastify Backend API
-```bash
-pnpm dev:backend
-# Starts Fastify on http://localhost:3001
-# Automatically ensures tables, seeds dev data, and serves API endpoints
-```
+* **Terminal 1: Backend Fastify API**
+  ```bash
+  pnpm dev:backend
+  # Listens on http://localhost:3001
+  ```
+* **Terminal 2: Frontend Next.js / Web Workspace**
+  ```bash
+  pnpm dev:frontend
+  # Listens on http://localhost:3000
+  ```
 
-### Terminal 2: React 19 Frontend Workspace
+### Single Command All-in-One
 ```bash
-pnpm --filter @atlas/frontend dev
-# Starts Vite dev server on http://localhost:3000
+pnpm dev
 ```
 
 ---
 
-## 4. Database & Storage Utilities
+## 4. Verification & Testing Reference
 
-| Command | Description |
-| :--- | :--- |
-| `node src/scripts/backup-db.js` | Creates an ACID snapshot of SQLite using native `VACUUM INTO`. |
-| `pnpm run clean:documents` | Runs the Document Garbage Collector dry-run, identifying orphaned disk files. |
-| `npx tsx src/scripts/documents-garbage-collector.ts --purge` | Purges orphaned files from disk. |
-| `pnpm run seed` | Seeds deterministic enterprise logistics data across all 5 phases. |
+| Command | Purpose | When to Run |
+| :--- | :--- | :--- |
+| `pnpm test` | Run all test suites across the repository | Prior to commits |
+| `pnpm vitest run tests/scm-*` | Run SCM domain test suites | SCM development |
+| `pnpm eslint` | Run linter and style checks | Prior to commits |
+| `npx tsc --noEmit` | Strict TypeScript compiler check | Prior to commits |
+| `pnpm audit:leaks` | Scan for accidental confidential tokens | Pre-commit hook & CI |
 
 ---
 
-## 5. Testing & Verification
+## 5. Pre-Commit Hooks & Quality Gates
 
-```bash
-# Run all unit and integration tests
-pnpm test
-
-# Run a specific test suite
-pnpm vitest run tests/external-governance-lean.test.ts
-
-# Run leak detection on staged git files
-pnpm run audit:leaks:staged
-
-# Verify frontend page file sizes (< 1,000 lines ADR 0020 guardrail)
-pnpm run check:file-sizes
-```
+The repository is configured with `husky` and `lint-staged`:
+* On `git commit`, the pre-commit hook automatically executes:
+  1. `scripts/check-sensitive-leaks.cjs` (Zero-leak policy)
+  2. `eslint --fix` on staged files
+  3. `prettier --write` on staged files
