@@ -7,9 +7,9 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 
 ---
 
-## Complete ADR Register (0001 — 0074)
+## Complete ADR Register (0001 — 0076)
 
-74 records: 74 Accepted.
+75 records: 75 Accepted.
 
 | ADR | Title | Status | Date |
 | :--- | :--- | :--- | :--- |
@@ -87,5 +87,6 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 | [**0072**](ADR-0072-autonomous-dry-port-intermodal-slot-allocator) | Autonomous Inland Logistics Hub Dry Port (ICD) Rail-Sea Intermodal Slot Allocator | Accepted | 2026-12-01 |
 | [**0073**](ADR-0073-edi-webhook-replay-protection) | Replay Protection for Signed Inbound EDI Webhooks | Accepted | 2026-12-01 |
 | [**0074**](ADR-0074-sse-ticket-authentication-contract) | SSE Ticket Authentication Contract for the Event Stream | Accepted | 2026-12-01 |
+| [**0076**](ADR-0076-central-tenant-isolation-guard) | Central Tenant Isolation Guard | Accepted | 2026-12-03 |
 
 † The ADR states no date; this is the date it was first committed.
