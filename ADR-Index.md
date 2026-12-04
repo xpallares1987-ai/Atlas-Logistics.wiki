@@ -7,9 +7,9 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 
 ---
 
-## Complete ADR Register (0001 — 0077)
+## Complete ADR Register (0001 — 0078)
 
-76 records: 76 Accepted.
+77 records: 77 Accepted.
 
 | ADR | Title | Status | Date |
 | :--- | :--- | :--- | :--- |
@@ -89,5 +89,6 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 | [**0074**](ADR-0074-sse-ticket-authentication-contract) | SSE Ticket Authentication Contract for the Event Stream | Accepted | 2026-12-01 |
 | [**0076**](ADR-0076-central-tenant-isolation-guard) | Central Tenant Isolation Guard | Accepted | 2026-12-03 |
 | [**0077**](ADR-0077-unified-engine-evaluation-persistence-and-live-entity-binding) | Unified Engine Evaluation Persistence & Live Entity Binding | Accepted (Phase 28 / Wave 1: T-101) | 2026-12-04 † |
+| [**0078**](ADR-0078-autonomous-road-mobility-package-tachograph-cabotage-engine) | Autonomous Road Freight EU Mobility Package I Tachograph, Cabotage Cooling-Off & ERRU Compliance Engine | Accepted | 2026-12-04 |
 
 † The ADR states no date; this is the date it was first committed.
