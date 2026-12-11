@@ -44,7 +44,7 @@ quadrantChart
 
 ### 4. 🏛️ Architecture & Architectural Decision Records
 * [[Architecture Overview|Architecture-Overview]] — High-level platform design, CQRS BFF projections, Bounded Contexts, and micro-frontend architecture.
-* [[ADR Index|ADR-Index]] — Full register of all 79 Architectural Decision Records detailing decisions from initial pnpm standardization to external data governance.
+* [[ADR Index|ADR-Index]] — Full register of all 80 Architectural Decision Records detailing decisions from initial pnpm standardization to external data governance.
 
 ---
 
