@@ -7,9 +7,9 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 
 ---
 
-## Complete ADR Register (0001 — 0081)
+## Complete ADR Register (0001 — 0082)
 
-80 records: 80 Accepted.
+81 records: 81 Accepted.
 
 | ADR | Title | Status | Date |
 | :--- | :--- | :--- | :--- |
@@ -93,5 +93,6 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 | [**0079**](ADR-0079-dcsa-carrier-webhook-authentication) | Fail-Closed Authentication for the DCSA Carrier Webhook | Accepted | 2026-12-09 |
 | [**0080**](ADR-0080-no-runtime-demo-data-in-production) | No Runtime Demo Data or Simulated Integrations in Production | Accepted | 2026-12-09 |
 | [**0081**](ADR-0081-module-federation-remote-urls) | Module Federation Remote URLs: Single Env Source and Real Remotes | Accepted | 2026-12-11 |
+| [**0082**](ADR-0082-unified-operational-cohesion-event-backbone) | Unified Operational Cohesion: Outbox Backbone, Live SSE Sync, and Safe-Draft Lifecycle Handoffs | Accepted | 2026-12-11 |
 
 † The ADR states no date; this is the date it was first committed.
