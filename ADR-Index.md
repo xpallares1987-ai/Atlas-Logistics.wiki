@@ -7,9 +7,9 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 
 ---
 
-## Complete ADR Register (0001 — 0082)
+## Complete ADR Register (0001 — 0083)
 
-81 records: 81 Accepted.
+82 records: 82 Accepted.
 
 | ADR | Title | Status | Date |
 | :--- | :--- | :--- | :--- |
@@ -94,5 +94,6 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 | [**0080**](ADR-0080-no-runtime-demo-data-in-production) | No Runtime Demo Data or Simulated Integrations in Production | Accepted | 2026-12-09 |
 | [**0081**](ADR-0081-module-federation-remote-urls) | Module Federation Remote URLs: Single Env Source and Real Remotes | Accepted | 2026-12-11 |
 | [**0082**](ADR-0082-unified-operational-cohesion-event-backbone) | Unified Operational Cohesion: Outbox Backbone, Live SSE Sync, and Safe-Draft Lifecycle Handoffs | Accepted | 2026-12-11 |
+| [**0083**](ADR-0083-procure-to-pay-financial-closure-and-execution-cohesion) | Procure-to-Pay (AP) Financial Closure, Safe-Draft 3-Way Match, and Operational Cost Cohesion | Accepted | 2026-12-12 |
 
 † The ADR states no date; this is the date it was first committed.
