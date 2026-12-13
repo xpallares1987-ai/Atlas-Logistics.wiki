@@ -7,9 +7,9 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 
 ---
 
-## Complete ADR Register (0001 — 0088)
+## Complete ADR Register (0001 — 0089)
 
-87 records: 87 Accepted.
+88 records: 88 Accepted.
 
 | ADR | Title | Status | Date |
 | :--- | :--- | :--- | :--- |
@@ -100,5 +100,6 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 | [**0086**](ADR-0086-customs-cbam-duty-accrual-and-cargo-release-cohesion) | Customs & EU CBAM Automated Duty Accrual, CN Verification & Cargo Release Cohesion | Accepted | 2026-12-13 |
 | [**0087**](ADR-0087-tms-road-dispatch-epod-billing-and-delivery-closure) | TMS Road Dispatch & e-POD -> Safe-Draft AR Billing, Job P&L Closure & Delivery Proof Cohesion | Accepted | 2026-12-13 |
 | [**0088**](ADR-0088-wms-bonded-release-customs-gate-and-3pl-storage-billing) | WMS/CFS Bonded Warehouse Release -> ADR 0086 Customs Release Gate & 3PL Storage Billing Accruals | Accepted | 2026-12-13 |
+| [**0089**](ADR-0089-zero-trust-customer-portal-delivery-proof-and-ar-visibility) | Zero-Trust Customer Portal Delivery Proof, Customs/CBAM Badge & Live AR Visibility | Accepted | 2026-12-13 |
 
 † The ADR states no date; this is the date it was first committed.

@@ -23,7 +23,7 @@
 ---
 
 ### 🏛️ Architecture & ADRs
-* [[ADR Index (0001–0088)|ADR-Index]]
+* [[ADR Index (0001–0089)|ADR-Index]]
 * [[ADR-0008: SCM SQLite CQRS|ADR-0008-scm-sqlite-cqrs-workflow-engine]]
 * [[ADR-0009: SQLite WAL & Foreign Keys|ADR-0009-sqlite-wal-mandatory-foreign-keys]]
 * [[ADR-0010: Zero-Mock Data Standard|ADR-0010-zero-mock-live-persistence-standard]]
