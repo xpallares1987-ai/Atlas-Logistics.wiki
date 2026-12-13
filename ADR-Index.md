@@ -7,9 +7,9 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 
 ---
 
-## Complete ADR Register (0001 — 0086)
+## Complete ADR Register (0001 — 0087)
 
-85 records: 85 Accepted.
+86 records: 86 Accepted.
 
 | ADR | Title | Status | Date |
 | :--- | :--- | :--- | :--- |
@@ -98,5 +98,6 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 | [**0084**](ADR-0084-carrier-tracking-edi-dcsa-webhooks-and-eta-slip-cohesion) | Carrier Tracking, EDI/DCSA Webhooks, and Autonomous ETA-Slip Cohesion | Accepted | 2026-12-12 |
 | [**0085**](ADR-0085-order-to-cash-ar-collections-dunning-and-credit-hold) | Order-to-Cash (O2C) AR Collections, Automated Dunning & Credit-Hold Cohesion | Accepted | 2026-12-13 |
 | [**0086**](ADR-0086-customs-cbam-duty-accrual-and-cargo-release-cohesion) | Customs & EU CBAM Automated Duty Accrual, CN Verification & Cargo Release Cohesion | Accepted | 2026-12-13 |
+| [**0087**](ADR-0087-tms-road-dispatch-epod-billing-and-delivery-closure) | TMS Road Dispatch & e-POD -> Safe-Draft AR Billing, Job P&L Closure & Delivery Proof Cohesion | Accepted | 2026-12-13 |
 
 † The ADR states no date; this is the date it was first committed.
