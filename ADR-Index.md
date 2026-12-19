@@ -36,7 +36,7 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 | [**0021**](ADR-0021-External-Data-Governance-and-Licensing) | Agile External Data Governance, Entity Cross-Linking, and Resilient Offline Architecture (Zero-Cost SQLite) | Accepted (Pragmatic Architecture Review) | 2026-11-12 |
 | [**0022**](ADR-0022-enterprise-freight-forwarding-organization-schema-and-governance) | Global Enterprise Freight Forwarding Stations, Departments, Matrix RBAC, and Carrier Allocation Contracts | Accepted | 2026-11-14 |
 | [**0023**](ADR-0023-native-web-crypto-session-migration) | Migration from Deprecated Lucia/Oslo Auth to Native Web Crypto Session Engine and Node Scrypt | Accepted | 2026-11-15 |
-| [**0024**](ADR-0024-github-pages-spa-continuous-deployment) | GitHub Pages SPA Continuous Deployment and Pull Request Previews | Accepted (amended 2026-12-16: PR previews retired, see Amendment) | 2026-11-15 |
+| [**0024**](ADR-0024-github-pages-spa-continuous-deployment) | GitHub Pages SPA Continuous Deployment and Pull Request Previews | Accepted (amended 2026-12-16: PR previews retired; amended 2026-12-19: `gh-pages` branch mirror retired, see Amendments) | 2026-11-15 |
 | [**0025**](ADR-0025-commercial-pricing-tariff-engine-and-gl-sync) | Commercial Pricing, Dynamic Tariff Engine, Consolidation Math, and General Ledger Synchronization | Accepted | 2026-11-18 |
 | [**0026**](ADR-0026-equipment-control-and-demurrage-engine) | Equipment Control, Demurrage & Detention (D&D) Clock Engine, and SOLAS VGM Compliance | Accepted | 2026-11-18 |
 | [**0027**](ADR-0027-carrier-integrations-ocean-schedules-ebl-lifecycle) | Carrier Integrations, Ocean Schedules & eBL Lifecycle Architecture | Accepted | 2026-11-19 |
