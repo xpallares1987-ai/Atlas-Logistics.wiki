@@ -7,9 +7,9 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 
 ---
 
-## Complete ADR Register (0001 — 0091)
+## Complete ADR Register (0001 — 0092)
 
-90 records: 90 Accepted.
+91 records: 91 Accepted.
 
 | ADR | Title | Status | Date |
 | :--- | :--- | :--- | :--- |
@@ -103,5 +103,6 @@ Atlas Logistics uses Architectural Decision Records (ADRs) to document significa
 | [**0089**](ADR-0089-zero-trust-customer-portal-delivery-proof-and-ar-visibility) | Zero-Trust Customer Portal Delivery Proof, Customs/CBAM Badge & Live AR Visibility | Accepted | 2026-12-13 |
 | [**0090**](ADR-0090-cbam-definitive-quarterly-reconciliation-fifo-surrender) | EU CBAM Definitive Quarterly Reconciliation, 50 t De Minimis Guard, FIFO Certificate Surrender & NCA Settlement Cohesion | Accepted | 2026-12-13 |
 | [**0091**](ADR-0091-role-aware-door-to-door-shipment-file) | Role-Aware Door-to-Door Shipment File with Incoterm-Driven Phase Ownership | Accepted | 2026-12-17 |
+| [**0092**](ADR-0092-file-legs-documents-consolidations) | File Legs, Transport Documents and Consolidations | Accepted | 2026-12-24 |
 
 † The ADR states no date; this is the date it was first committed.
